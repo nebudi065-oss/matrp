@@ -250,6 +250,112 @@ button{font-family:inherit}
 .pick-btn:active{transform:scale(.98)}
 .pick-btn svg,.icon-btn svg,.nav-btn svg,.continue-btn svg{width:17px;height:17px;flex:none}
 
+/* ================= ПРАЗДНИЧНЫЕ ТЕМЫ ================= */
+#fxCanvas{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;
+  opacity:0;transition:opacity .5s ease;
+}
+#fxCanvas.fx-on{opacity:1}
+.garland{
+  position:fixed;top:0;left:0;right:0;height:46px;z-index:60;pointer-events:none;
+  overflow:hidden;opacity:0;transition:opacity .45s ease;
+}
+.garland.on{opacity:1}
+.garland svg{display:block;width:100%;height:46px}
+.garland .bulb{
+  position:absolute;width:9px;height:12px;margin-left:-4.5px;border-radius:5px 5px 6px 6px;
+  transform-origin:50% 0;animation:bulbGlow 1.5s ease-in-out infinite;
+}
+.garland .bulb::before{
+  content:"";position:absolute;left:2px;top:-4px;width:5px;height:4px;
+  background:#44444f;border-radius:2px;
+}
+@keyframes bulbGlow{0%,100%{opacity:1;filter:brightness(1.1)}50%{opacity:.35;filter:brightness(.85)}}
+.holiday-toast{
+  position:fixed;top:46px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:55;
+  display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+  background:rgba(24,24,32,.93);border:1px solid rgba(255,255,255,.16);
+  color:#fff;font-size:12px;font-weight:800;letter-spacing:.2px;white-space:nowrap;max-width:92vw;
+  overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 10px 34px rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;
+}
+.holiday-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.holiday-toast .ht-emo{font-size:15px;line-height:1;flex:none}
+
+/* ================= АДМИН-ПАНЕЛЬ ================= */
+.menu-foot-actions{display:inline-flex;align-items:center;gap:2px}
+.adm-overlay{
+  position:fixed;inset:0;z-index:1000;background:rgba(6,6,12,.72);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+@media (min-width:620px){.adm-overlay{align-items:center;padding:18px}}
+.adm-card{
+  width:100%;max-width:540px;max-height:88vh;overflow:auto;background:#17171f;
+  border:1px solid rgba(255,255,255,.12);border-radius:24px 24px 0 0;
+  padding:18px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -18px 60px rgba(0,0,0,.6);
+  animation:admIn .24s ease both;
+}
+@media (min-width:620px){.adm-card{border-radius:24px;padding-bottom:20px;animation:page-in .24s ease both}}
+@keyframes admIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.adm-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.adm-title{font-size:19px;font-weight:900;letter-spacing:-.2px;flex:1}
+.adm-close{
+  width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:19px;cursor:pointer;display:grid;place-items:center;line-height:1;flex:none;
+}
+.adm-sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+.adm-field{display:block;margin-bottom:12px}
+.adm-label{display:block;font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.adm-input,.adm-select{
+  width:100%;height:46px;border-radius:13px;border:1px solid rgba(255,255,255,.13);
+  background:#101017;color:var(--text);font-size:15px;padding:0 12px;outline:none;font-family:inherit;
+}
+.adm-input:focus,.adm-select:focus{border-color:rgba(184,77,255,.7);box-shadow:0 0 0 3px rgba(157,77,255,.2)}
+.adm-select{
+  appearance:none;-webkit-appearance:none;padding-right:34px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+}
+.adm-btn{
+  width:100%;height:46px;border:none;border-radius:13px;background:var(--grad);color:#fff;
+  font-size:14.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 8px 24px rgba(180,77,255,.3);transition:transform .12s ease;padding:0 14px;
+}
+.adm-btn:active{transform:scale(.98)}
+.adm-btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+.adm-btn.danger{background:rgba(255,92,108,.14);border:1px solid rgba(255,92,108,.4);color:#ffb3bb;box-shadow:none}
+.adm-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 13px;border-radius:15px;background:var(--card-2);border:1px solid var(--line);margin-bottom:12px;
+}
+.adm-row b{display:block;font-size:14.5px}
+.adm-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.adm-switch{position:relative;width:50px;height:29px;flex:none;display:inline-block}
+.adm-switch input{opacity:0;width:0;height:0;position:absolute}
+.adm-switch .sl{position:absolute;inset:0;background:rgba(255,255,255,.14);border-radius:999px;transition:.2s;cursor:pointer}
+.adm-switch .sl::before{
+  content:"";position:absolute;width:23px;height:23px;left:3px;top:3px;border-radius:50%;
+  background:#fff;transition:transform .2s ease;box-shadow:0 2px 6px rgba(0,0,0,.35);
+}
+.adm-switch input:checked + .sl{background:linear-gradient(100deg,#ff54d2,#9d4dff)}
+.adm-switch input:checked + .sl::before{transform:translateX(21px)}
+.adm-status{
+  font-size:13px;line-height:1.5;padding:11px 13px;border-radius:14px;
+  background:rgba(157,77,255,.1);border:1px solid rgba(157,77,255,.28);
+  color:#e6d6ff;margin-bottom:12px;
+}
+.adm-status b{color:#fff}
+.adm-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.adm-stat{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:10px 11px}
+.adm-stat b{display:block;font-size:17px;font-weight:900}
+.adm-stat span{font-size:11px;color:var(--muted)}
+.adm-err{color:#ff8f9a;font-size:13px;font-weight:700;margin-top:8px;min-height:18px}
+.adm-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.adm-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+
 @media (min-width:700px){
   .page{padding:22px 18px 0}
   .paper{padding:28px 26px 30px}
@@ -375,7 +481,7 @@ function renderMenu() {
     +   '</div>'
     +   '<div class="section-head"><h2>Выбирать разделы</h2><div class="line"></div></div>'
     +   '<div class="cards">' + SECTIONS.map(cardHtml).join('') + '</div>'
-    +   '<div class="menu-foot"><span>Прогресс сохраняется на этом устройстве</span><button class="text-btn" id="resetBtn">Сбросить</button></div>'
+    +   '<div class="menu-foot"><span>Прогресс сохраняется на этом устройстве</span><span class="menu-foot-actions"><button class="text-btn" id="adminBtn">⚙ Админ</button><button class="text-btn" id="resetBtn">Сбросить</button></span></div>'
     + '</div>';
   bindMenu(target, allDone);
 }
@@ -404,6 +510,8 @@ function bindMenu(target, allDone) {
       renderMenu();
     }
   });
+  const adminBtn = document.getElementById('adminBtn');
+  if (adminBtn) adminBtn.addEventListener('click', openAdmin);
 }
 
 /* ---------------- ЧТЕНИЕ ---------------- */
@@ -583,6 +691,811 @@ function updateQuizBar() {
   bar.innerHTML = '<span>Отвечено: <b>' + answered + '</b> / ' + ALL_QUESTIONS.length + '</span><span>Правильно: <b>' + correct + '</b></span>';
 }
 
+/* ---------------- ПРАЗДНИЧНЫЕ ТЕМЫ ---------------- */
+const HOLIDAY_KEY = 'matrp_holiday_v1';
+const ADMIN_SESSION_KEY = 'matrp_admin_ok';
+const ADMIN_SALT = 'matrp|admin|v1|2026';
+const ADMIN_HASH = '476ccc969a431c878b2d066ee877b2a94b03011d932b39fcab63494a1f4cf1c5';
+
+function sha256Hex(str) {
+  function utf8(s) {
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+      let c = s.charCodeAt(i);
+      if (c < 128) out.push(c);
+      else if (c < 2048) { out.push(192 | (c >> 6), 128 | (c & 63)); }
+      else if (c < 55296 || c >= 57344) { out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+      else {
+        i++;
+        c = 65536 + (((c & 1023) << 10) | (s.charCodeAt(i) & 1023));
+        out.push(240 | (c >> 18), 128 | ((c >> 12) & 63), 128 | ((c >> 6) & 63), 128 | (c & 63));
+      }
+    }
+    return out;
+  }
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  const bytes = utf8(str);
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+  bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  const w = new Array(64);
+  for (let off = 0; off < bytes.length; off += 64) {
+    for (let i = 0; i < 16; i++) {
+      w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+    }
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0;
+      d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+function ordEaster(y) {
+  const a = y % 4, b = y % 7, c = y % 19;
+  const d = (19 * c + 15) % 30;
+  const e = (2 * a + 4 * b - d + 34) % 7;
+  const m = Math.floor((d + e + 114) / 31);
+  const day = ((d + e + 114) % 31) + 1;
+  return new Date(y, m - 1, day + 13);
+}
+function sameDay(d, m, day) { return d.getMonth() === m - 1 && d.getDate() === day; }
+function sameDate(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+function lastWeekday(y, month, wd) {
+  const last = new Date(y, month, 0);
+  const off = (last.getDay() - wd + 7) % 7;
+  return new Date(y, month - 1, last.getDate() - off);
+}
+function nthWeekday(y, month, wd, n) {
+  const first = new Date(y, month - 1, 1);
+  const off = (wd - first.getDay() + 7) % 7;
+  return new Date(y, month - 1, 1 + off + (n - 1) * 7);
+}
+function dayOfYear(d) {
+  return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+}
+
+const HOLIDAYS = [
+  { id: 'newyear', name: 'Новый год', emoji: '🎄', when: '20 декабря — 14 января', priority: 1000,
+    greeting: 'С Новым годом!', effect: 'snow', garland: true,
+    fx: { count: 110, sparkle: true },
+    match: d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 14) },
+  { id: 'christmas', name: 'Рождество Христово', emoji: '✨', when: '7 января', priority: 900,
+    greeting: 'С Рождеством Христовым!', effect: 'snow', fx: { count: 64, sparkle: true },
+    match: d => sameDay(d, 1, 7) },
+  { id: 'student', name: 'День студента (Татьянин день)', emoji: '🎓', when: '25 января', priority: 200,
+    greeting: 'С Днём студента!', effect: 'glyph',
+    fx: { glyphs: ['🎓', '📚', '✨', '❄️'], count: 22, size: [16, 30], speed: [22, 56] },
+    match: d => sameDay(d, 1, 25) },
+  { id: 'valentine', name: 'День святого Валентина', emoji: '❤️', when: '14 февраля', priority: 400,
+    greeting: 'С Днём святого Валентина!', effect: 'heart',
+    match: d => sameDay(d, 2, 14) },
+  { id: 'defender', name: 'День защитника Отечества', emoji: '⭐', when: '23 февраля', priority: 600,
+    greeting: 'С Днём защитника Отечества!', effect: 'star',
+    fx: { colors: ['#ffd23f', '#ffb347', '#ffffff', '#ff6b6b', '#4da3ff'] },
+    match: d => sameDay(d, 2, 23) },
+  { id: 'maslenitsa', name: 'Масленица', emoji: '🥞', when: 'неделя перед Великим постом (за 8 недель до Пасхи)', priority: 500,
+    greeting: 'С Масленицей! Угощайтесь блинами!', effect: 'glyph',
+    fx: { glyphs: ['🥞', '☀️', '🧈', '✨'], count: 24, size: [18, 34], speed: [18, 46] },
+    match: d => { const e = ordEaster(d.getFullYear()); const start = new Date(e.getFullYear(), e.getMonth(), e.getDate() - 48); const end = new Date(e.getFullYear(), e.getMonth(), e.getDate() - 42); const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return x >= start && x <= end; } },
+  { id: 'women', name: 'Международный женский день', emoji: '🌷', when: '8 марта', priority: 600,
+    greeting: 'С 8 Марта!', effect: 'glyph',
+    fx: { glyphs: ['🌸', '🌷', '💐', '🌺', '🌼'], count: 26, size: [18, 34], speed: [22, 56] },
+    match: d => sameDay(d, 3, 8) },
+  { id: 'stpatrick', name: 'День святого Патрика', emoji: '☘️', when: '17 марта', priority: 300,
+    greeting: 'С Днём святого Патрика!', effect: 'glyph',
+    fx: { glyphs: ['☘️', '🍀', '💚', '✨'], count: 24, size: [16, 30], speed: [24, 58] },
+    match: d => sameDay(d, 3, 17) },
+  { id: 'aprilfools', name: 'День смеха (1 апреля)', emoji: '😄', when: '1 апреля', priority: 400,
+    greeting: 'С 1 апреля! Улыбнитесь!', effect: 'glyph',
+    fx: { glyphs: ['😄', '😂', '🤪', '🎉', '😁', '🃏'], count: 26, size: [18, 34], speed: [26, 64] },
+    match: d => sameDay(d, 4, 1) },
+  { id: 'cosmonautics', name: 'День космонавтики', emoji: '🚀', when: '12 апреля', priority: 400,
+    greeting: 'С Днём космонавтики!', effect: 'glyph',
+    fx: { glyphs: ['🚀', '🪐', '⭐', '👩‍🚀', '✨'], count: 24, size: [18, 34], speed: [22, 54] },
+    match: d => sameDay(d, 4, 12) },
+  { id: 'easter', name: 'Пасха', emoji: '🐣', when: 'православная Пасха (переходящая дата)', priority: 650,
+    greeting: 'Христос воскресе! С Пасхой!', effect: 'glyph',
+    fx: { glyphs: ['🥚', '🐣', '🐇', '🌷', '✨'], count: 26, size: [18, 34], speed: [20, 52] },
+    match: d => sameDate(d, ordEaster(d.getFullYear())) },
+  { id: 'earth', name: 'День Земли', emoji: '🌍', when: '22 апреля', priority: 150,
+    greeting: 'С Днём Земли!', effect: 'glyph',
+    fx: { glyphs: ['🌿', '🍃', '🌱', '🌍', '💚'], count: 22, size: [16, 30], speed: [20, 50] },
+    match: d => sameDay(d, 4, 22) },
+  { id: 'labour', name: 'Праздник Весны и Труда', emoji: '🌸', when: '1 мая', priority: 400,
+    greeting: 'С Праздником Весны и Труда!', effect: 'glyph',
+    fx: { glyphs: ['🌸', '🌷', '🌼', '🌿', '☀️'], count: 26, size: [16, 32], speed: [20, 52] },
+    match: d => sameDay(d, 5, 1) },
+  { id: 'victory', name: 'День Победы', emoji: '🎖️', when: '9 мая', priority: 800,
+    greeting: 'С Днём Победы! Спасибо за мирное небо!', effect: 'fireworks',
+    fx: { colors: ['#ffd23f', '#ff6b4a', '#ffffff', '#ff9f43', '#ff4d5a', '#ffdf7e'] },
+    match: d => sameDay(d, 5, 9) },
+  { id: 'children', name: 'День защиты детей', emoji: '🎈', when: '1 июня', priority: 300,
+    greeting: 'С Днём защиты детей!', effect: 'glyph',
+    fx: { glyphs: ['🎈', '🎈', '🎈', '🎉', '⭐'], count: 22, rise: true, size: [22, 40], speed: [22, 54] },
+    match: d => sameDay(d, 6, 1) },
+  { id: 'russia', name: 'День России', emoji: '🇷🇺', when: '12 июня', priority: 600,
+    greeting: 'С Днём России!', effect: 'tricolor',
+    match: d => sameDay(d, 6, 12) },
+  { id: 'youth', name: 'День молодёжи', emoji: '🎸', when: '27 июня', priority: 150,
+    greeting: 'С Днём молодёжи!', effect: 'confetti',
+    match: d => sameDay(d, 6, 27) },
+  { id: 'family', name: 'День семьи, любви и верности', emoji: '🌼', when: '8 июля', priority: 350,
+    greeting: 'С Днём семьи, любви и верности!', effect: 'glyph',
+    fx: { glyphs: ['🌼', '💛', '🤍', '💚'], count: 24, size: [16, 32], speed: [18, 48] },
+    match: d => sameDay(d, 7, 8) },
+  { id: 'navy', name: 'День Военно-Морского Флота', emoji: '⚓', when: 'последнее воскресенье июля', priority: 350,
+    greeting: 'С Днём Военно-Морского Флота!', effect: 'waves',
+    match: d => sameDate(d, lastWeekday(d.getFullYear(), 7, 0)) },
+  { id: 'knowledge', name: 'День знаний', emoji: '🍁', when: '1 сентября', priority: 400,
+    greeting: 'С Днём знаний!', effect: 'glyph',
+    fx: { glyphs: ['🍁', '🍂', '🍃', '📚', '✏️'], count: 24, size: [18, 34], speed: [26, 62] },
+    match: d => sameDay(d, 9, 1) },
+  { id: 'peace', name: 'Международный день мира', emoji: '🕊️', when: '21 сентября', priority: 150,
+    greeting: 'С Международным днём мира!', effect: 'glyph',
+    fx: { glyphs: ['🕊️', '🕊️', '✨'], count: 18, size: [18, 34], speed: [20, 46] },
+    match: d => sameDay(d, 9, 21) },
+  { id: 'programmer', name: 'День программиста', emoji: '💻', when: '256-й день года (12 или 13 сентября)', priority: 450,
+    greeting: 'С Днём программиста!', effect: 'matrix',
+    match: d => dayOfYear(d) === 256 },
+  { id: 'teacher', name: 'День учителя', emoji: '👩‍🏫', when: '5 октября', priority: 350,
+    greeting: 'С Днём учителя!', effect: 'glyph',
+    fx: { glyphs: ['🌸', '🌷', '💐', '🍁', '✨'], count: 24, size: [18, 34], speed: [22, 56] },
+    match: d => sameDay(d, 10, 5) },
+  { id: 'father', name: 'День отца', emoji: '👨‍👧', when: 'третье воскресенье октября', priority: 200,
+    greeting: 'С Днём отца!', effect: 'heart',
+    fx: { colors: ['#4da3ff', '#6ec6ff', '#8e7bff', '#ffffff'] },
+    match: d => sameDate(d, nthWeekday(d.getFullYear(), 10, 0, 3)) },
+  { id: 'halloween', name: 'Хэллоуин', emoji: '🎃', when: '31 октября', priority: 550,
+    greeting: 'С Хэллоуином!', effect: 'glyph',
+    fx: { glyphs: ['🎃', '🎃', '🦇', '👻', '🕸️'], count: 26, size: [18, 34], speed: [22, 58] },
+    match: d => sameDay(d, 10, 31) },
+  { id: 'unity', name: 'День народного единства', emoji: '🇷🇺', when: '4 ноября', priority: 500,
+    greeting: 'С Днём народного единства!', effect: 'tricolor',
+    match: d => sameDay(d, 11, 4) },
+  { id: 'dedmoroz', name: 'День рождения Деда Мороза', emoji: '🎅', when: '18 ноября', priority: 200,
+    greeting: 'С Днём рождения Деда Мороза!', effect: 'snow',
+    fx: { count: 64, sparkle: true },
+    match: d => sameDay(d, 11, 18) },
+  { id: 'mother', name: 'День матери', emoji: '💐', when: 'последнее воскресенье ноября', priority: 350,
+    greeting: 'С Днём матери!', effect: 'heart',
+    fx: { colors: ['#ff4d8d', '#ff7eb3', '#ffb3d1', '#c94dff'] },
+    match: d => sameDate(d, lastWeekday(d.getFullYear(), 11, 0)) },
+  { id: 'constitution', name: 'День Конституции', emoji: '📜', when: '12 декабря', priority: 400,
+    greeting: 'С Днём Конституции!', effect: 'tricolor',
+    match: d => sameDay(d, 12, 12) }
+];
+
+const FX = {
+  snow: { shape: 'snow', count: 90, colors: ['#ffffff', '#e6f3ff', '#fff1c2'], size: [1.4, 3.8], speed: [18, 54], sway: 24, wind: 6 },
+  heart: { shape: 'heart', count: 34, colors: ['#ff4d8d', '#ff7eb3', '#ff2e63', '#c94dff'], size: [12, 26], speed: [28, 72], sway: 26 },
+  star: { shape: 'star', count: 32, colors: ['#ffe066', '#fff3b0', '#ffb347', '#ffffff'], size: [14, 28], speed: [26, 68], sway: 22 },
+  glyph: { shape: 'glyph', count: 24, glyphs: ['✨'], size: [16, 32], speed: [24, 62], sway: 22 },
+  confetti: { shape: 'confetti', count: 74, colors: ['#ff54d2', '#ffd23f', '#3ddc97', '#4da3ff', '#ff6b6b', '#c084fc'], size: [6, 12], speed: [70, 165], sway: 14 },
+  tricolor: { shape: 'confetti', count: 80, colors: ['#ffffff', '#3d6bff', '#ff4d5a'], size: [6, 11], speed: [65, 150], sway: 12 },
+  matrix: { shape: 'matrix', color: '#54ff9f' },
+  fireworks: { shape: 'fireworks', colors: ['#ffd23f', '#ff5c6c', '#ffffff', '#ff9f43', '#4da3ff', '#3ddc97'] },
+  waves: { shape: 'waves', color: '#4da3ff' }
+};
+
+let holidaySettings = loadHolidaySettings();
+let activeHoliday = null;
+let adminAuthed = false;
+let adminFlash = '';
+let toastTimer = null;
+
+const fx = {
+  canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
+  raf: 0, last: 0, t: 0, cfg: null, parts: [], bursts: [], spawnT: 0, running: false
+};
+
+function loadHolidaySettings() {
+  try {
+    const o = JSON.parse(localStorage.getItem(HOLIDAY_KEY) || '{}');
+    return { enabled: o.enabled !== false, mode: (o.mode && o.mode !== 'off') ? o.mode : 'auto' };
+  } catch (e) {
+    return { enabled: true, mode: 'auto' };
+  }
+}
+function saveHolidaySettings() {
+  try { localStorage.setItem(HOLIDAY_KEY, JSON.stringify(holidaySettings)); } catch (e) {}
+}
+function todayHoliday(d) {
+  d = d || new Date();
+  let best = null;
+  HOLIDAYS.forEach(h => {
+    let ok = false;
+    try { ok = h.match(d); } catch (e) {}
+    if (ok && (!best || h.priority > best.priority)) best = h;
+  });
+  return best;
+}
+function currentHoliday() {
+  if (!holidaySettings.enabled) return null;
+  if (holidaySettings.mode && holidaySettings.mode !== 'auto') {
+    return HOLIDAYS.find(h => h.id === holidaySettings.mode) || null;
+  }
+  return todayHoliday();
+}
+function nextHolidayInfo() {
+  const now = new Date();
+  const cur = todayHoliday(now);
+  for (let i = 1; i <= 400; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const h = todayHoliday(d);
+    if (h && (!cur || h.id !== cur.id)) return { emoji: h.emoji, name: h.name, when: h.when, days: i };
+  }
+  return null;
+}
+
+/* -------- частицы -------- */
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function ensureFxCanvas() {
+  if (fx.canvas) return;
+  const c = document.createElement('canvas');
+  c.id = 'fxCanvas';
+  c.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(c);
+  fx.canvas = c;
+  fx.ctx = c.getContext('2d');
+  window.addEventListener('resize', resizeFx);
+}
+function resizeFx() {
+  if (!fx.canvas) return;
+  fx.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fx.w = window.innerWidth;
+  fx.h = window.innerHeight;
+  fx.canvas.width = Math.round(fx.w * fx.dpr);
+  fx.canvas.height = Math.round(fx.h * fx.dpr);
+  fx.ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
+}
+function ensureGarland() {
+  let g = document.getElementById('garland');
+  if (g) return g;
+  g = document.createElement('div');
+  g.id = 'garland';
+  g.className = 'garland';
+  g.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(g);
+  buildGarland(g);
+  return g;
+}
+function buildGarland(g) {
+  const colors = ['#ff4d5a', '#ffd23f', '#3ddc97', '#4da3ff', '#ff54d2', '#ffe066'];
+  const segs = 5;
+  let d = '';
+  for (let i = 0; i < segs; i++) {
+    const x0 = i * 1000 / segs, x1 = (i + 1) * 1000 / segs, mx = (x0 + x1) / 2;
+    d += 'M ' + x0 + ' 8 Q ' + mx + ' 36 ' + x1 + ' 8 ';
+  }
+  let html = '<svg viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">'
+    + '<path d="' + d + '" fill="none" stroke="#4b8a5a" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>';
+  const n = 28;
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n;
+    const local = (f * segs) % 1;
+    const top = 8 + Math.sin(local * Math.PI) * 24;
+    const col = colors[i % colors.length];
+    html += '<span class="bulb" style="left:' + (f * 100).toFixed(2) + '%;top:' + top.toFixed(1) + 'px;background:' + col
+      + ';box-shadow:0 0 10px 3px ' + col + ';animation-delay:-' + ((i * 0.13) % 1.6).toFixed(2) + 's"></span>';
+  }
+  g.innerHTML = html;
+}
+function ensureToast() {
+  let t = document.getElementById('holidayToast');
+  if (t) return t;
+  t = document.createElement('div');
+  t.id = 'holidayToast';
+  t.className = 'holiday-toast';
+  document.body.appendChild(t);
+  return t;
+}
+function showHolidayToast(h) {
+  const t = ensureToast();
+  t.innerHTML = '<span class="ht-emo">' + h.emoji + '</span><span>' + esc(h.greeting || h.name) + '</span>';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 9000);
+}
+function hideHolidayToast() {
+  clearTimeout(toastTimer);
+  const t = document.getElementById('holidayToast');
+  if (t) t.classList.remove('show');
+}
+
+function startFx(h) {
+  const g = ensureGarland();
+  if (fx.raf) { cancelAnimationFrame(fx.raf); fx.raf = 0; }
+  fx.running = false;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (h && h.garland) g.classList.add('on'); else g.classList.remove('on');
+  if (!h || reduced) {
+    if (fx.canvas) {
+      fx.canvas.classList.remove('fx-on');
+      if (fx.ctx) fx.ctx.clearRect(0, 0, fx.w, fx.h);
+    }
+    fx.cfg = null; fx.parts = []; fx.bursts = [];
+    return;
+  }
+  ensureFxCanvas();
+  resizeFx();
+  const base = FX[h.effect] || FX.confetti;
+  fx.cfg = Object.assign({}, base, h.fx || {});
+  fx.t = 0; fx.bursts = []; fx.spawnT = 0.35;
+  fx.canvas.classList.add('fx-on');
+  seedParticles(fx.cfg);
+  fx.running = true;
+  fx.last = 0;
+  fx.raf = requestAnimationFrame(fxFrame);
+}
+
+function makeParticle(cfg, initial) {
+  const shape = cfg.shape;
+  const speed = cfg.speed || [30, 90];
+  const sizes = cfg.size || [8, 16];
+  let vy = rnd(speed[0], speed[1]);
+  if (cfg.rise) vy = -vy;
+  const p = {
+    x: rnd(0, fx.w),
+    y: initial ? rnd(-fx.h * 0.1, fx.h) : (vy < 0 ? fx.h + 25 : -25),
+    vy: vy,
+    vx: cfg.wind ? rnd(-cfg.wind, cfg.wind) : 0,
+    size: rnd(sizes[0], sizes[1]),
+    rot: rnd(0, Math.PI * 2),
+    vr: rnd(-0.9, 0.9),
+    ph: rnd(0, Math.PI * 6.28),
+    sw: rnd(1.1, 2.6),
+    sway: cfg.sway != null ? cfg.sway : 18,
+    color: pick(cfg.colors || ['#fff']),
+    glyph: cfg.glyphs ? pick(cfg.glyphs) : '',
+    alpha: rnd(0.55, 1),
+    spark: shape === 'snow' && cfg.sparkle && Math.random() < 0.22
+  };
+  if (p.spark) {
+    p.size = rnd(3.5, 8);
+    p.color = pick(['#ffe066', '#ffd23f', '#fff3b0']);
+  }
+  return p;
+}
+function seedParticles(cfg) {
+  const shape = cfg.shape;
+  if (shape === 'matrix') { fx.parts = []; return; }
+  if (shape === 'waves') {
+    fx.parts = [];
+    for (let i = 0; i < 18; i++) {
+      fx.parts.push({ x: rnd(0, fx.w), y: rnd(0, fx.h), r: rnd(1.5, 5), vy: rnd(18, 45), ph: rnd(0, 6.28) });
+    }
+    return;
+  }
+  if (shape === 'fireworks') { fx.bursts = []; fx.spawnT = 0.35; return; }
+  const count = cfg.count || 40;
+  fx.parts = [];
+  for (let i = 0; i < count; i++) fx.parts.push(makeParticle(cfg, true));
+}
+
+function fxFrame(ts) {
+  if (!fx.running) return;
+  fx.raf = requestAnimationFrame(fxFrame);
+  if (!fx.last) fx.last = ts;
+  let dt = (ts - fx.last) / 1000;
+  fx.last = ts;
+  if (dt > 0.05) dt = 0.05;
+  fx.t += dt;
+  const ctx = fx.ctx, w = fx.w, h = fx.h, cfg = fx.cfg;
+  if (!ctx || !cfg) return;
+  ctx.clearRect(0, 0, w, h);
+  if (cfg.shape === 'matrix') drawMatrix(ctx, w, h, dt, cfg);
+  else if (cfg.shape === 'fireworks') drawFireworks(ctx, w, h, dt, cfg);
+  else if (cfg.shape === 'waves') drawWaves(ctx, w, h, dt, cfg);
+  else drawParticles(ctx, w, h, dt, cfg);
+}
+
+function drawParticles(ctx, w, h, dt, cfg) {
+  const shape = cfg.shape;
+  for (let i = 0; i < fx.parts.length; i++) {
+    const p = fx.parts[i];
+    p.y += p.vy * dt;
+    p.x += Math.sin(fx.t * p.sw + p.ph) * p.sway * dt + p.vx * dt;
+    p.rot += p.vr * dt;
+    if (p.vy < 0) {
+      if (p.y < -45) { p.y = h + 35; p.x = rnd(0, w); }
+    } else {
+      if (p.y > h + 45) { p.y = -35; p.x = rnd(0, w); }
+    }
+    if (p.x < -45) p.x = w + 40;
+    else if (p.x > w + 45) p.x = -40;
+    if (shape === 'snow') drawSnow(ctx, p);
+    else if (shape === 'heart') drawHeart(ctx, p);
+    else if (shape === 'star') drawStar(ctx, p);
+    else if (shape === 'confetti') drawConfetti(ctx, p);
+    else if (shape === 'glyph') drawGlyph(ctx, p);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawSnow(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  if (p.spark) {
+    const s = p.size;
+    ctx.globalAlpha = 0.55 + 0.45 * Math.sin(fx.t * 3 + p.ph);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.moveTo(0, -s); ctx.lineTo(s * 0.28, -s * 0.28); ctx.lineTo(s, 0); ctx.lineTo(s * 0.28, s * 0.28);
+    ctx.lineTo(0, s); ctx.lineTo(-s * 0.28, s * 0.28); ctx.lineTo(-s, 0); ctx.lineTo(-s * 0.28, -s * 0.28);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    const r = p.size * 2.3;
+    ctx.globalAlpha = p.alpha * 0.9;
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = Math.max(0.9, p.size * 0.55);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3;
+      ctx.beginPath();
+      ctx.moveTo(-Math.cos(a) * r, -Math.sin(a) * r);
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.stroke();
+      for (let s = -1; s <= 1; s += 2) {
+        const bx = Math.cos(a) * r * 0.62 * s, by = Math.sin(a) * r * 0.62 * s;
+        const ba = a + (Math.PI / 4) * s;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(ba) * r * 0.3, by + Math.sin(ba) * r * 0.3);
+        ctx.stroke();
+        const ba2 = a - (Math.PI / 4) * s;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(ba2) * r * 0.3, by + Math.sin(ba2) * r * 0.3);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+function drawHeart(ctx, p) {
+  const s = p.size / 16;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot * 0.35);
+  ctx.scale(s, s);
+  ctx.globalAlpha = p.alpha * 0.9;
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.moveTo(0, 5);
+  ctx.bezierCurveTo(-9, -2, -8, -11, 0, -5);
+  ctx.bezierCurveTo(8, -11, 9, -2, 0, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+function drawStar(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  ctx.globalAlpha = p.alpha * (0.75 + 0.25 * Math.sin(fx.t * 4 + p.ph));
+  ctx.fillStyle = p.color;
+  const R = p.size / 2, r = R * 0.45;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const rad = i % 2 === 0 ? R : r;
+    if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+function drawConfetti(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  const flip = Math.cos(p.ph + fx.t * 3);
+  ctx.scale(flip < 0 ? -Math.max(0.25, -flip) : Math.max(0.25, flip), 1);
+  ctx.globalAlpha = p.alpha;
+  ctx.fillStyle = p.color;
+  ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+  ctx.restore();
+}
+function drawGlyph(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot * 0.6);
+  ctx.globalAlpha = p.alpha;
+  ctx.font = Math.round(p.size) + 'px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(p.glyph, 0, 0);
+  ctx.restore();
+}
+function makeCodeChars(n) {
+  const pool = '01{}<>/\\;=+*#01КОДМЯТА01';
+  let s = '';
+  for (let i = 0; i < n; i++) s += pool[Math.floor(Math.random() * pool.length)];
+  return s;
+}
+function drawMatrix(ctx, w, h, dt, cfg) {
+  if (!fx.parts.length) {
+    const step = Math.max(15, Math.round(w / 28));
+    for (let x = 7; x < w; x += step) {
+      fx.parts.push({ x: x, y: rnd(-h, 0), vy: rnd(70, 190), len: Math.floor(rnd(6, 18)), chars: makeCodeChars(20), swap: rnd(0.05, 0.25) });
+    }
+  }
+  ctx.font = '600 14px ui-monospace,Menlo,Consolas,monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  fx.parts.forEach(c => {
+    c.y += c.vy * dt;
+    if (Math.random() < c.swap * dt * 60) c.chars = makeCodeChars(20);
+    if (c.y - c.len * 16 > h) { c.y = rnd(-h * 0.6, -20); c.vy = rnd(70, 190); }
+    for (let i = 0; i < c.len; i++) {
+      const yy = c.y - i * 16;
+      if (yy < -16 || yy > h) continue;
+      ctx.globalAlpha = (1 - i / c.len) * 0.85;
+      ctx.fillStyle = i === 0 ? '#eafff3' : (cfg.color || '#54ff9f');
+      ctx.fillText(c.chars[i % c.chars.length], c.x, yy);
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+function drawFireworks(ctx, w, h, dt, cfg) {
+  fx.spawnT -= dt;
+  if (fx.spawnT <= 0) {
+    fx.spawnT = rnd(0.55, 1.15);
+    const cx = rnd(w * 0.15, w * 0.85), cy = rnd(h * 0.12, h * 0.48);
+    const color = pick(cfg.colors);
+    const n = 34;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rnd(-0.08, 0.08);
+      const sp = rnd(55, 135);
+      fx.bursts.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: rnd(0.55, 0.85), color: color, size: rnd(1.4, 2.8) });
+    }
+  }
+  for (let i = fx.bursts.length - 1; i >= 0; i--) {
+    const p = fx.bursts[i];
+    p.vy += 55 * dt;
+    p.vx *= 0.992;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= p.decay * dt;
+    if (p.life <= 0) { fx.bursts.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, p.life) * 0.95;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (0.6 + p.life * 0.6), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = Math.max(0, p.life) * 0.3;
+    ctx.beginPath();
+    ctx.arc(p.x - p.vx * 0.03, p.y - p.vy * 0.03, p.size * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawWaves(ctx, w, h, dt, cfg) {
+  fx.parts.forEach(b => {
+    b.y -= b.vy * dt;
+    if (b.y < -10) { b.y = h + 10; b.x = rnd(0, w); }
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = '#bfe4ff';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(b.x + Math.sin(fx.t + b.ph) * 8, b.y, b.r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+  const baseY = h - 74;
+  const layers = [
+    { amp: 12, len: 0.013, sp: 1.1, off: 0, fill: 'rgba(77,163,255,.16)', stroke: 'rgba(120,190,255,.5)' },
+    { amp: 9, len: 0.019, sp: -1.5, off: 20, fill: 'rgba(61,130,255,.2)', stroke: 'rgba(150,210,255,.45)' },
+    { amp: 7, len: 0.026, sp: 1.9, off: 38, fill: 'rgba(157,77,255,.16)', stroke: 'rgba(190,170,255,.4)' }
+  ];
+  layers.forEach(L => {
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 12) {
+      const y = baseY + L.off + Math.sin(x * L.len + fx.t * L.sp) * L.amp + Math.sin(x * L.len * 2.3 + fx.t * L.sp * 0.6) * 3;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = L.fill;
+    ctx.fill();
+    ctx.strokeStyle = L.stroke;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  });
+}
+
+function applyHolidayTheme() {
+  const h = currentHoliday();
+  activeHoliday = h;
+  document.body.dataset.holiday = h ? h.id : '';
+  if (h) showHolidayToast(h); else hideHolidayToast();
+  startFx(h);
+  if (document.getElementById('admStatus')) refreshAdminStatus();
+}
+
+/* ---------------- АДМИН-ПАНЕЛЬ ---------------- */
+function adminAuthedInit() {
+  try { adminAuthed = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) { adminAuthed = false; }
+}
+function openAdmin() {
+  closeAdmin();
+  const ov = document.createElement('div');
+  ov.className = 'adm-overlay';
+  ov.id = 'admOverlay';
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) closeAdmin(); });
+  if (adminAuthed) renderAdminPanel(); else renderAdminLogin('');
+}
+function closeAdmin() {
+  const ov = document.getElementById('admOverlay');
+  if (ov) ov.remove();
+}
+function renderAdminLogin(err) {
+  const ov = document.getElementById('admOverlay');
+  if (!ov) return;
+  ov.innerHTML = '<div class="adm-card" role="dialog" aria-modal="true" aria-label="Вход в админ-панель">'
+    + '<div class="adm-head"><div class="adm-title">🔐 Админ-панель</div><button class="adm-close" id="admClose" aria-label="Закрыть">×</button></div>'
+    + '<p class="adm-sub">Введите пароль администратора сайта. Доступ откроется только в этой вкладке.</p>'
+    + '<label class="adm-field"><span class="adm-label">Пароль</span>'
+    + '<input class="adm-input" id="admPass" type="password" autocomplete="current-password" placeholder="••••••••" /></label>'
+    + '<div class="adm-err" id="admErr">' + (err || '') + '</div>'
+    + '<button class="adm-btn" id="admLoginBtn">Войти</button>'
+    + '</div>';
+  document.getElementById('admClose').addEventListener('click', closeAdmin);
+  const inp = document.getElementById('admPass');
+  const btn = document.getElementById('admLoginBtn');
+  function submit() {
+    if (sha256Hex(ADMIN_SALT + ':' + inp.value) === ADMIN_HASH) {
+      adminAuthed = true;
+      try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (e) {}
+      renderAdminPanel();
+    } else {
+      renderAdminLogin('Неверный пароль. Попробуйте ещё раз.');
+      setTimeout(() => { const i = document.getElementById('admPass'); if (i) i.focus(); }, 30);
+    }
+  }
+  btn.addEventListener('click', submit);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  setTimeout(() => inp.focus(), 60);
+}
+function holidayOptionsHtml() {
+  const sorted = HOLIDAYS.slice().sort((a, b) => b.priority - a.priority || a.name.localeCompare(b.name, 'ru'));
+  let h = '<option value="auto">✨ Авто — по текущей дате</option>';
+  sorted.forEach(x => {
+    h += '<option value="' + x.id + '">' + x.emoji + ' ' + esc(x.name) + ' · ' + esc(x.when) + '</option>';
+  });
+  return h;
+}
+function refreshAdminStatus() {
+  const el = document.getElementById('admStatus');
+  if (!el) return;
+  const h = currentHoliday();
+  let txt = '';
+  if (adminFlash) {
+    txt += '<div style="color:#9ff0c9;font-weight:800;margin-bottom:5px">✅ ' + esc(adminFlash) + '</div>';
+    adminFlash = '';
+  }
+  if (!holidaySettings.enabled) {
+    txt += '<b>Праздничные темы выключены.</b> Оформление сайта обычное.';
+  } else if (h) {
+    txt += '<b>Сейчас активно:</b> ' + h.emoji + ' ' + esc(h.name) + ' · ' + esc(h.when) + '.';
+  } else {
+    const nxt = nextHolidayInfo();
+    txt += '<b>Сегодня праздников нет.</b>';
+    if (nxt) txt += ' Ближайший: ' + nxt.emoji + ' ' + esc(nxt.name) + ' — ' + esc(nxt.when) + (nxt.days === 1 ? ' (завтра).' : ' (через ' + nxt.days + ' дн.).');
+  }
+  if (holidaySettings.enabled && holidaySettings.mode !== 'auto' && h) {
+    txt += ' <span style="color:#b9a4e8">Режим: выбран вручную.</span>';
+  }
+  el.innerHTML = txt;
+}
+function renderAdminPanel() {
+  const ov = document.getElementById('admOverlay');
+  if (!ov) return;
+  const s = holidaySettings;
+  const done = countVisited();
+  const answered = Object.keys(store.quiz).length;
+  const correct = Object.entries(store.quiz).filter(([n, k]) => {
+    const q = ALL_QUESTIONS.find(x => String(x.n) === String(n));
+    return q && q.correct === k;
+  }).length;
+  ov.innerHTML = '<div class="adm-card" role="dialog" aria-modal="true" aria-label="Админ-панель">'
+    + '<div class="adm-head"><div class="adm-title">⚙️ Админ-панель</div><button class="adm-close" id="admClose" aria-label="Закрыть">×</button></div>'
+    + '<p class="adm-sub">Настройки сайта для этого браузера. Вход выполнен.</p>'
+    + '<div class="adm-row"><div><b>Праздничные темы</b><small>Гирлянда, снег и эффекты праздников</small></div>'
+    + '<label class="adm-switch"><input type="checkbox" id="admHolidayEnabled"' + (s.enabled ? ' checked' : '') + '><span class="sl"></span></label></div>'
+    + '<label class="adm-field"><span class="adm-label">Тема оформления</span>'
+    + '<select class="adm-select" id="admHolidayMode">' + holidayOptionsHtml() + '</select></label>'
+    + '<div class="adm-status" id="admStatus"></div>'
+    + '<div class="adm-stats">'
+    +   '<div class="adm-stat"><b>' + done + ' / ' + TOTAL_PAGES + '</b><span>страниц пройдено</span></div>'
+    +   '<div class="adm-stat"><b>' + correct + ' / ' + ALL_QUESTIONS.length + '</b><span>верных ответов в тесте</span></div>'
+    + '</div>'
+    + '<div class="adm-actions">'
+    +   '<button class="adm-btn ghost" id="admResetQuiz">Сбросить ответы теста</button>'
+    +   '<button class="adm-btn danger" id="admResetProgress">Сбросить весь прогресс</button>'
+    +   '<button class="adm-btn" id="admLogout">Выйти из админ-панели</button>'
+    + '</div>'
+    + '<div class="adm-note">Сайт статический: пароль и настройки проверяются прямо в браузере и не уходят на сервер. Праздничные темы у каждого посетителя включаются по его дате; переключатель и ручной выбор сохраняются только на этом устройстве.</div>'
+    + '</div>';
+  const modeSel = document.getElementById('admHolidayMode');
+  modeSel.value = s.mode || 'auto';
+  if (modeSel.value !== (s.mode || 'auto')) modeSel.value = 'auto';
+  refreshAdminStatus();
+  document.getElementById('admClose').addEventListener('click', closeAdmin);
+  document.getElementById('admHolidayEnabled').addEventListener('change', e => {
+    holidaySettings.enabled = e.target.checked;
+    saveHolidaySettings();
+    applyHolidayTheme();
+    refreshAdminStatus();
+  });
+  modeSel.addEventListener('change', e => {
+    holidaySettings.mode = e.target.value;
+    holidaySettings.enabled = true;
+    const cb = document.getElementById('admHolidayEnabled');
+    if (cb) cb.checked = true;
+    saveHolidaySettings();
+    applyHolidayTheme();
+    refreshAdminStatus();
+  });
+  document.getElementById('admResetQuiz').addEventListener('click', () => {
+    if (confirm('Сбросить все ответы теста?')) {
+      store.quiz = {};
+      saveStore();
+      adminFlash = 'Ответы теста сброшены.';
+      renderAdminPanel();
+    }
+  });
+  document.getElementById('admResetProgress').addEventListener('click', () => {
+    if (confirm('Сбросить весь прогресс обучения и ответы теста?')) {
+      store = { visited: {}, pos: {}, last: null, quiz: {} };
+      saveStore();
+      adminFlash = 'Прогресс обучения сброшен.';
+      renderAdminPanel();
+      if (state.screen === 'menu') renderMenu();
+    }
+  });
+  document.getElementById('admLogout').addEventListener('click', () => {
+    adminAuthed = false;
+    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+    renderAdminLogin('');
+  });
+}
+
 /* ---------------- СВАЙПЫ И КЛАВИАТУРА ---------------- */
 let touchX = null, touchY = null;
 document.addEventListener('touchstart', e => {
@@ -606,6 +1519,15 @@ document.addEventListener('touchend', e => {
 }, { passive: true });
 
 document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.key === 'Ф' || e.key === 'ф')) {
+    e.preventDefault();
+    openAdmin();
+    return;
+  }
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('admOverlay');
+    if (ov) { closeAdmin(); return; }
+  }
   if (state.screen !== 'reader') return;
   if (e.key === 'ArrowRight') nextPage();
   else if (e.key === 'ArrowLeft') prevPage();
@@ -613,6 +1535,8 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------------- СТАРТ ---------------- */
+adminAuthedInit();
+applyHolidayTheme();
 renderMenu();
 </script>
 </body>
