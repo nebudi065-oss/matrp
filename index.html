@@ -706,74 +706,10 @@ function updateQuizBar() {
 
 /* ---------------- ПРАЗДНИЧНЫЕ ТЕМЫ ---------------- */
 const HOLIDAY_KEY = 'matrp_holiday_v1';
-const ADMIN_SESSION_KEY = 'matrp_admin_ok';
-const ADMIN_SALT = 'matrp|admin|v1|2026';
-const ADMIN_HASH = '476ccc969a431c878b2d066ee877b2a94b03011d932b39fcab63494a1f4cf1c5';
+const ADMIN_USER_KEY = 'matrp_gh_user_v1';
 const GH_REPO = 'nebudi065-oss/matrp';
 const GH_TOKEN_KEY = 'matrp_gh_token_v1';
 const THEME_JSON_URL = 'https://raw.githubusercontent.com/nebudi065-oss/matrp/main/theme.json';
-
-function sha256Hex(str) {
-  function utf8(s) {
-    const out = [];
-    for (let i = 0; i < s.length; i++) {
-      let c = s.charCodeAt(i);
-      if (c < 128) out.push(c);
-      else if (c < 2048) { out.push(192 | (c >> 6), 128 | (c & 63)); }
-      else if (c < 55296 || c >= 57344) { out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
-      else {
-        i++;
-        c = 65536 + (((c & 1023) << 10) | (s.charCodeAt(i) & 1023));
-        out.push(240 | (c >> 18), 128 | ((c >> 12) & 63), 128 | ((c >> 6) & 63), 128 | (c & 63));
-      }
-    }
-    return out;
-  }
-  const K = [
-    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-  ];
-  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-  const bytes = utf8(str);
-  const bitLen = bytes.length * 8;
-  bytes.push(0x80);
-  while (bytes.length % 64 !== 56) bytes.push(0);
-  const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
-  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
-  bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
-  const w = new Array(64);
-  for (let off = 0; off < bytes.length; off += 64) {
-    for (let i = 0; i < 16; i++) {
-      w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
-    }
-    for (let i = 16; i < 64; i++) {
-      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
-    }
-    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-    for (let i = 0; i < 64; i++) {
-      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-      const ch = (e & f) ^ (~e & g);
-      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
-      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-      const maj = (a & b) ^ (a & c) ^ (b & c);
-      const t2 = (S0 + maj) | 0;
-      h = g; g = f; f = e; e = (d + t1) | 0;
-      d = c; c = b; b = a; a = (t1 + t2) | 0;
-    }
-    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
-    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-  }
-  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
-}
 
 function ordEaster(y) {
   const a = y % 4, b = y % 7, c = y % 19;
@@ -924,11 +860,15 @@ const FX = {
 
 let holidaySettings = loadHolidaySettings();
 let activeHoliday = null;
-let adminAuthed = false;
 let adminFlash = '';
 let toastTimer = null;
 let adminToken = '';
-try { adminToken = localStorage.getItem(GH_TOKEN_KEY) || ''; } catch (e) { adminToken = ''; }
+let adminUser = '';
+try {
+  adminToken = localStorage.getItem(GH_TOKEN_KEY) || '';
+  adminUser = localStorage.getItem(ADMIN_USER_KEY) || '';
+} catch (e) { adminToken = ''; adminUser = ''; }
+let adminAuthed = !!adminToken;
 let remoteLoaded = false;
 let syncBusy = false;
 let syncPending = false;
@@ -1395,9 +1335,6 @@ async function fetchGlobalSettings() {
 }
 
 /* ---------------- АДМИН-ПАНЕЛЬ ---------------- */
-function adminAuthedInit() {
-  try { adminAuthed = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) { adminAuthed = false; }
-}
 function openAdmin() {
   closeAdmin();
   const ov = document.createElement('div');
@@ -1405,51 +1342,41 @@ function openAdmin() {
   ov.id = 'admOverlay';
   document.body.appendChild(ov);
   ov.addEventListener('click', e => { if (e.target === ov) closeAdmin(); });
-  if (adminAuthed) renderAdminPanel(); else renderAdminLogin('');
+  if (adminAuthed && adminToken) renderAdminPanel(); else renderAdminLogin('');
 }
 function closeAdmin() {
   const ov = document.getElementById('admOverlay');
   if (ov) ov.remove();
-}
-function updateTokenUi() {
-  const status = document.getElementById('admSyncStatus');
-  if (status) {
-    if (adminToken) {
-      status.className = 'adm-sync ok';
-      status.textContent = '✅ Токен сохранён — переключатели меняют темы для всех посетителей.';
-    } else {
-      status.className = 'adm-sync warn';
-      status.textContent = '⚠️ Токен не задан — пока изменения видны только в этом браузере.';
-    }
-  }
-  const saveBtn = document.getElementById('admSaveToken');
-  if (saveBtn) saveBtn.textContent = adminToken ? 'Заменить' : 'Сохранить';
-  const inp = document.getElementById('admToken');
-  if (inp) inp.placeholder = adminToken ? 'Токен сохранён (вставьте новый для замены)' : 'github_pat_…';
-  const row = document.getElementById('admTokenBtns');
-  if (row) {
-    row.innerHTML = adminToken
-      ? '<button class="adm-btn ghost" id="admPushNow">Применить для всех</button><button class="adm-btn danger" id="admDeleteToken">Удалить токен</button>'
-      : '';
-  }
-  bindTokenButtons();
-}
-function bindTokenButtons() {
-  const push = document.getElementById('admPushNow');
-  if (push) push.addEventListener('click', () => { if (adminToken) syncNow(); });
-  const del = document.getElementById('admDeleteToken');
-  if (del) del.addEventListener('click', () => {
-    if (!confirm('Удалить сохранённый GitHub-токен из этого браузера?')) return;
-    adminToken = '';
-    try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
-    renderAdminPanel();
-  });
 }
 function setSyncStatus(kind, text) {
   const el = document.getElementById('admSyncStatus');
   if (!el) return;
   el.className = 'adm-sync ' + kind;
   el.textContent = text;
+}
+async function verifyGithubToken(val) {
+  const headers = { 'Authorization': 'Bearer ' + val, 'Accept': 'application/vnd.github+json' };
+  let uRes;
+  try {
+    uRes = await fetch('https://api.github.com/user', { headers: headers, cache: 'no-store' });
+  } catch (e) {
+    throw new Error('нет связи с GitHub');
+  }
+  if (uRes.status === 401) throw new Error('токен недействителен или отозван');
+  if (!uRes.ok) throw new Error('GitHub вернул ошибку ' + uRes.status);
+  const user = await uRes.json();
+  let rRes;
+  try {
+    rRes = await fetch('https://api.github.com/repos/' + GH_REPO, { headers: headers, cache: 'no-store' });
+  } catch (e) {
+    throw new Error('нет связи с GitHub');
+  }
+  if (!rRes.ok) throw new Error('нет доступа к репозиторию ' + GH_REPO);
+  const repo = await rRes.json();
+  if (!(repo.permissions && repo.permissions.push)) {
+    throw new Error('у аккаунта @' + user.login + ' нет прав на запись в репозиторий');
+  }
+  return user;
 }
 async function pushGlobalSettings() {
   const headers = {
@@ -1498,7 +1425,7 @@ async function syncNow() {
     if (document.getElementById('admStatus')) refreshAdminStatus();
   } catch (e) {
     const msg = (e && e.message) ? e.message : String(e);
-    setSyncStatus('err', '❌ Не удалось сохранить: ' + msg + '. Проверьте токен (нужно право Contents: Read and write).');
+    setSyncStatus('err', '❌ Не удалось сохранить: ' + msg + '. Проверьте права токена (Contents: Read and write).');
   }
   syncBusy = false;
   if (syncPending) { syncPending = false; syncNow(); }
@@ -1506,25 +1433,39 @@ async function syncNow() {
 function renderAdminLogin(err) {
   const ov = document.getElementById('admOverlay');
   if (!ov) return;
-  ov.innerHTML = '<div class="adm-card" role="dialog" aria-modal="true" aria-label="Вход в админ-панель">'
-    + '<div class="adm-head"><div class="adm-title">🔐 Админ-панель</div><button class="adm-close" id="admClose" aria-label="Закрыть">×</button></div>'
-    + '<p class="adm-sub">Введите пароль администратора сайта. Доступ откроется только в этой вкладке.</p>'
-    + '<label class="adm-field"><span class="adm-label">Пароль</span>'
-    + '<input class="adm-input" id="admPass" type="password" autocomplete="current-password" placeholder="••••••••" /></label>'
-    + '<div class="adm-err" id="admErr">' + (err || '') + '</div>'
-    + '<button class="adm-btn" id="admLoginBtn">Войти</button>'
+  ov.innerHTML = '<div class="adm-card" role="dialog" aria-modal="true" aria-label="Вход через GitHub">'
+    + '<div class="adm-head"><div class="adm-title">🐙 Вход через GitHub</div><button class="adm-close" id="admClose" aria-label="Закрыть">×</button></div>'
+    + '<p class="adm-sub">Пароль не нужен: админка работает через твой GitHub-аккаунт.</p>'
+    + '<div class="adm-hint" style="margin:0 0 12px">1. Создай токен на GitHub: <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a><br>2. Поставь галочку <b>public_repo</b> (или <b>repo</b>) и сгенерируй.<br>3. Вставь токен сюда — сайт проверит аккаунт и откроет админку, а переключатель тем будет работать для всех посетителей.</div>'
+    + '<label class="adm-field"><span class="adm-label">GitHub-токен</span>'
+    + '<input class="adm-input" id="admPass" type="password" autocomplete="off" placeholder="ghp_…" /></label>'
+    + '<div class="adm-err" id="admErr">' + esc(err || '') + '</div>'
+    + '<button class="adm-btn" id="admLoginBtn">🐙 Войти через GitHub</button>'
+    + '<div class="adm-note">Токен хранится только в этом браузере и не попадает в код сайта или репозиторий. В любой момент можно выйти, и он удалится.</div>'
     + '</div>';
   document.getElementById('admClose').addEventListener('click', closeAdmin);
   const inp = document.getElementById('admPass');
   const btn = document.getElementById('admLoginBtn');
-  function submit() {
-    if (sha256Hex(ADMIN_SALT + ':' + inp.value) === ADMIN_HASH) {
+  const errEl = () => document.getElementById('admErr');
+  async function submit() {
+    const val = (inp.value || '').trim();
+    if (!val) { if (errEl()) errEl().textContent = 'Вставьте GitHub-токен.'; return; }
+    btn.disabled = true;
+    btn.textContent = '⏳ Проверяю…';
+    try {
+      const user = await verifyGithubToken(val);
+      adminToken = val;
+      adminUser = user.login || '';
       adminAuthed = true;
-      try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (e) {}
+      try {
+        localStorage.setItem(GH_TOKEN_KEY, adminToken);
+        localStorage.setItem(ADMIN_USER_KEY, adminUser);
+      } catch (e) {}
       renderAdminPanel();
-    } else {
-      renderAdminLogin('Неверный пароль. Попробуйте ещё раз.');
-      setTimeout(() => { const i = document.getElementById('admPass'); if (i) i.focus(); }, 30);
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = '🐙 Войти через GitHub';
+      if (errEl()) errEl().textContent = 'Не получилось: ' + (e && e.message ? e.message : e);
     }
   }
   btn.addEventListener('click', submit);
@@ -1562,6 +1503,16 @@ function refreshAdminStatus() {
   }
   el.innerHTML = txt;
 }
+function logoutAdmin() {
+  adminToken = '';
+  adminUser = '';
+  adminAuthed = false;
+  try {
+    localStorage.removeItem(GH_TOKEN_KEY);
+    localStorage.removeItem(ADMIN_USER_KEY);
+  } catch (e) {}
+  renderAdminLogin('Вы вышли из GitHub-аккаунта.');
+}
 function renderAdminPanel() {
   const ov = document.getElementById('admOverlay');
   if (!ov) return;
@@ -1574,20 +1525,14 @@ function renderAdminPanel() {
   }).length;
   ov.innerHTML = '<div class="adm-card" role="dialog" aria-modal="true" aria-label="Админ-панель">'
     + '<div class="adm-head"><div class="adm-title">⚙️ Админ-панель</div><button class="adm-close" id="admClose" aria-label="Закрыть">×</button></div>'
-    + '<p class="adm-sub">Настройки сайта для этого браузера. Вход выполнен.</p>'
+    + '<p class="adm-sub">Вход через GitHub: <b>@' + esc(adminUser || 'аккаунт') + '</b></p>'
     + '<div class="adm-row"><div><b>Праздничные темы</b><small>Гирлянда, снег и эффекты праздников</small></div>'
     + '<label class="adm-switch"><input type="checkbox" id="admHolidayEnabled"' + (s.enabled ? ' checked' : '') + '><span class="sl"></span></label></div>'
     + '<label class="adm-field"><span class="adm-label">Тема оформления</span>'
     + '<select class="adm-select" id="admHolidayMode">' + holidayOptionsHtml() + '</select></label>'
-    + '<div class="adm-row" style="display:block">'
-    +   '<b>🌍 Синхронизация для всех посетителей</b>'
-    +   '<div class="adm-sync" id="admSyncStatus"></div>'
-    +   '<div class="adm-token-row">'
-    +     '<input class="adm-input" id="admToken" type="password" autocomplete="off" placeholder="github_pat_…" />'
-    +     '<button class="adm-btn ghost" id="admSaveToken">Сохранить</button>'
-    +   '</div>'
-    +   '<div class="adm-hint">Нужен GitHub fine-grained token с правом <b>Contents: Read and write</b> для репозитория <b>nebudi065-oss/matrp</b>. Создать: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>. Токен хранится только в этом браузере и не попадает в код сайта.</div>'
-    +   '<div class="adm-btn-row" id="admTokenBtns"></div>'
+    + '<div class="adm-sync ok" id="admSyncStatus">✅ Синхронизация с GitHub активна — изменения действуют для всех посетителей.</div>'
+    + '<div class="adm-btn-row" style="margin:0 0 12px">'
+    +   '<button class="adm-btn ghost" id="admPushNow">Опубликовать настройки для всех</button>'
     + '</div>'
     + '<div class="adm-status" id="admStatus"></div>'
     + '<div class="adm-stats">'
@@ -1597,22 +1542,22 @@ function renderAdminPanel() {
     + '<div class="adm-actions">'
     +   '<button class="adm-btn ghost" id="admResetQuiz">Сбросить ответы теста</button>'
     +   '<button class="adm-btn danger" id="admResetProgress">Сбросить весь прогресс</button>'
-    +   '<button class="adm-btn" id="admLogout">Выйти из админ-панели</button>'
+    +   '<button class="adm-btn" id="admLogout">Выйти из GitHub-аккаунта</button>'
     + '</div>'
-    + '<div class="adm-note">Пароль проверяется прямо в браузере. Если добавлен GitHub-токен, переключатель и выбор темы сохраняются в файл theme.json сайта и действуют для всех посетителей. Без токена изменения видны только на этом устройстве.</div>'
+    + '<div class="adm-note">Аккаунт подтверждён через GitHub API. Переключатель и выбор темы сохраняются в файл theme.json в репозитории и обновляются у всех посетителей в течение пары минут. Токен хранится только в этом браузере.</div>'
     + '</div>';
   const modeSel = document.getElementById('admHolidayMode');
   modeSel.value = s.mode || 'auto';
   if (modeSel.value !== (s.mode || 'auto')) modeSel.value = 'auto';
-  updateTokenUi();
   refreshAdminStatus();
   document.getElementById('admClose').addEventListener('click', closeAdmin);
+  document.getElementById('admPushNow').addEventListener('click', syncNow);
   document.getElementById('admHolidayEnabled').addEventListener('change', e => {
     holidaySettings.enabled = e.target.checked;
     saveHolidaySettings();
     applyHolidayTheme();
     refreshAdminStatus();
-    if (adminToken) syncNow();
+    syncNow();
   });
   modeSel.addEventListener('change', e => {
     holidaySettings.mode = e.target.value;
@@ -1622,16 +1567,6 @@ function renderAdminPanel() {
     saveHolidaySettings();
     applyHolidayTheme();
     refreshAdminStatus();
-    if (adminToken) syncNow();
-  });
-  document.getElementById('admSaveToken').addEventListener('click', () => {
-    const inp = document.getElementById('admToken');
-    const val = (inp.value || '').trim();
-    if (!val) { setSyncStatus('err', 'Вставьте GitHub-токен.'); return; }
-    adminToken = val;
-    try { localStorage.setItem(GH_TOKEN_KEY, adminToken); } catch (e) {}
-    inp.value = '';
-    updateTokenUi();
     syncNow();
   });
   document.getElementById('admResetQuiz').addEventListener('click', () => {
@@ -1651,11 +1586,7 @@ function renderAdminPanel() {
       if (state.screen === 'menu') renderMenu();
     }
   });
-  document.getElementById('admLogout').addEventListener('click', () => {
-    adminAuthed = false;
-    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
-    renderAdminLogin('');
-  });
+  document.getElementById('admLogout').addEventListener('click', logoutAdmin);
 }
 
 /* ---------------- СВАЙПЫ И КЛАВИАТУРА ---------------- */
@@ -1697,7 +1628,6 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------------- СТАРТ ---------------- */
-adminAuthedInit();
 applyHolidayTheme();
 fetchGlobalSettings();
 setInterval(() => { if (!document.hidden) fetchGlobalSettings(); }, 120000);
