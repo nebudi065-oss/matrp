@@ -355,6 +355,19 @@ button{font-family:inherit}
 .adm-err{color:#ff8f9a;font-size:13px;font-weight:700;margin-top:8px;min-height:18px}
 .adm-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .adm-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.adm-sync{font-size:12.5px;line-height:1.45;margin-top:7px;font-weight:700}
+.adm-sync.ok{color:#8ff0c0}
+.adm-sync.warn{color:#ffd27a}
+.adm-sync.err{color:#ff9aa3;word-break:break-word}
+.adm-sync.wait{color:#c9b8ff}
+.adm-token-row{display:flex;gap:8px;margin-top:9px}
+.adm-token-row .adm-input{height:42px;font-size:13px;flex:1;min-width:0}
+.adm-token-row .adm-btn{height:42px;width:auto;flex:none;padding:0 12px;font-size:13px}
+.adm-hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.adm-hint a{color:#cdb4ff}
+.adm-hint b{color:#d9d9e5;font-weight:700}
+.adm-btn-row{display:flex;gap:8px;margin-top:8px}
+.adm-btn-row .adm-btn{height:40px;font-size:13px}
 
 @media (min-width:700px){
   .page{padding:22px 18px 0}
@@ -696,6 +709,9 @@ const HOLIDAY_KEY = 'matrp_holiday_v1';
 const ADMIN_SESSION_KEY = 'matrp_admin_ok';
 const ADMIN_SALT = 'matrp|admin|v1|2026';
 const ADMIN_HASH = '476ccc969a431c878b2d066ee877b2a94b03011d932b39fcab63494a1f4cf1c5';
+const GH_REPO = 'nebudi065-oss/matrp';
+const GH_TOKEN_KEY = 'matrp_gh_token_v1';
+const THEME_JSON_URL = 'https://raw.githubusercontent.com/nebudi065-oss/matrp/main/theme.json';
 
 function sha256Hex(str) {
   function utf8(s) {
@@ -911,6 +927,11 @@ let activeHoliday = null;
 let adminAuthed = false;
 let adminFlash = '';
 let toastTimer = null;
+let adminToken = '';
+try { adminToken = localStorage.getItem(GH_TOKEN_KEY) || ''; } catch (e) { adminToken = ''; }
+let remoteLoaded = false;
+let syncBusy = false;
+let syncPending = false;
 
 const fx = {
   canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
@@ -1347,6 +1368,32 @@ function applyHolidayTheme() {
   if (document.getElementById('admStatus')) refreshAdminStatus();
 }
 
+function normalizeRemoteSettings(o) {
+  const enabled = !o || o.enabled !== false;
+  let mode = (o && typeof o.mode === 'string' && o.mode) ? o.mode : 'auto';
+  if (mode === 'off') mode = 'auto';
+  if (mode !== 'auto' && !HOLIDAYS.some(h => h.id === mode)) mode = 'auto';
+  return { enabled: enabled, mode: mode };
+}
+async function fetchGlobalSettings() {
+  try {
+    const r = await fetch(THEME_JSON_URL + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const raw = await r.json();
+    const next = normalizeRemoteSettings(raw);
+    remoteLoaded = true;
+    const changed = next.enabled !== holidaySettings.enabled || next.mode !== holidaySettings.mode;
+    if (!changed) return;
+    holidaySettings = next;
+    saveHolidaySettings();
+    const cb = document.getElementById('admHolidayEnabled');
+    if (cb) cb.checked = holidaySettings.enabled;
+    const ms = document.getElementById('admHolidayMode');
+    if (ms) ms.value = holidaySettings.mode;
+    applyHolidayTheme();
+  } catch (e) {}
+}
+
 /* ---------------- АДМИН-ПАНЕЛЬ ---------------- */
 function adminAuthedInit() {
   try { adminAuthed = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) { adminAuthed = false; }
@@ -1363,6 +1410,98 @@ function openAdmin() {
 function closeAdmin() {
   const ov = document.getElementById('admOverlay');
   if (ov) ov.remove();
+}
+function updateTokenUi() {
+  const status = document.getElementById('admSyncStatus');
+  if (status) {
+    if (adminToken) {
+      status.className = 'adm-sync ok';
+      status.textContent = '✅ Токен сохранён — переключатели меняют темы для всех посетителей.';
+    } else {
+      status.className = 'adm-sync warn';
+      status.textContent = '⚠️ Токен не задан — пока изменения видны только в этом браузере.';
+    }
+  }
+  const saveBtn = document.getElementById('admSaveToken');
+  if (saveBtn) saveBtn.textContent = adminToken ? 'Заменить' : 'Сохранить';
+  const inp = document.getElementById('admToken');
+  if (inp) inp.placeholder = adminToken ? 'Токен сохранён (вставьте новый для замены)' : 'github_pat_…';
+  const row = document.getElementById('admTokenBtns');
+  if (row) {
+    row.innerHTML = adminToken
+      ? '<button class="adm-btn ghost" id="admPushNow">Применить для всех</button><button class="adm-btn danger" id="admDeleteToken">Удалить токен</button>'
+      : '';
+  }
+  bindTokenButtons();
+}
+function bindTokenButtons() {
+  const push = document.getElementById('admPushNow');
+  if (push) push.addEventListener('click', () => { if (adminToken) syncNow(); });
+  const del = document.getElementById('admDeleteToken');
+  if (del) del.addEventListener('click', () => {
+    if (!confirm('Удалить сохранённый GitHub-токен из этого браузера?')) return;
+    adminToken = '';
+    try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+    renderAdminPanel();
+  });
+}
+function setSyncStatus(kind, text) {
+  const el = document.getElementById('admSyncStatus');
+  if (!el) return;
+  el.className = 'adm-sync ' + kind;
+  el.textContent = text;
+}
+async function pushGlobalSettings() {
+  const headers = {
+    'Authorization': 'Bearer ' + adminToken,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+  let sha = null;
+  const getRes = await fetch('https://api.github.com/repos/' + GH_REPO + '/contents/theme.json?ref=main&t=' + Date.now(), { headers: headers, cache: 'no-store' });
+  if (getRes.ok) {
+    const j = await getRes.json();
+    sha = j.sha;
+  } else if (getRes.status !== 404) {
+    throw new Error('GitHub ' + getRes.status);
+  }
+  const bodyObj = {
+    enabled: !!holidaySettings.enabled,
+    mode: holidaySettings.mode || 'auto',
+    updatedAt: new Date().toISOString()
+  };
+  const payload = {
+    message: 'chore: настройки праздничных тем (' + (bodyObj.enabled ? 'вкл' : 'выкл') + ', ' + bodyObj.mode + ')',
+    content: btoa(JSON.stringify(bodyObj, null, 2) + '\n'),
+    branch: 'main'
+  };
+  if (sha) payload.sha = sha;
+  const putRes = await fetch('https://api.github.com/repos/' + GH_REPO + '/contents/theme.json', {
+    method: 'PUT', headers: headers, body: JSON.stringify(payload)
+  });
+  if (!putRes.ok) {
+    let msg = 'GitHub ' + putRes.status;
+    try { const e = await putRes.json(); if (e && e.message) msg += ': ' + e.message; } catch (e2) {}
+    throw new Error(msg);
+  }
+  return await putRes.json();
+}
+async function syncNow() {
+  if (!adminToken) return;
+  if (syncBusy) { syncPending = true; return; }
+  syncBusy = true;
+  setSyncStatus('wait', '⏳ Сохраняю для всех посетителей…');
+  try {
+    await pushGlobalSettings();
+    remoteLoaded = true;
+    setSyncStatus('ok', '✅ Сохранено для всех! У посетителей обновится в течение пары минут.');
+    if (document.getElementById('admStatus')) refreshAdminStatus();
+  } catch (e) {
+    const msg = (e && e.message) ? e.message : String(e);
+    setSyncStatus('err', '❌ Не удалось сохранить: ' + msg + '. Проверьте токен (нужно право Contents: Read and write).');
+  }
+  syncBusy = false;
+  if (syncPending) { syncPending = false; syncNow(); }
 }
 function renderAdminLogin(err) {
   const ov = document.getElementById('admOverlay');
@@ -1440,6 +1579,16 @@ function renderAdminPanel() {
     + '<label class="adm-switch"><input type="checkbox" id="admHolidayEnabled"' + (s.enabled ? ' checked' : '') + '><span class="sl"></span></label></div>'
     + '<label class="adm-field"><span class="adm-label">Тема оформления</span>'
     + '<select class="adm-select" id="admHolidayMode">' + holidayOptionsHtml() + '</select></label>'
+    + '<div class="adm-row" style="display:block">'
+    +   '<b>🌍 Синхронизация для всех посетителей</b>'
+    +   '<div class="adm-sync" id="admSyncStatus"></div>'
+    +   '<div class="adm-token-row">'
+    +     '<input class="adm-input" id="admToken" type="password" autocomplete="off" placeholder="github_pat_…" />'
+    +     '<button class="adm-btn ghost" id="admSaveToken">Сохранить</button>'
+    +   '</div>'
+    +   '<div class="adm-hint">Нужен GitHub fine-grained token с правом <b>Contents: Read and write</b> для репозитория <b>nebudi065-oss/matrp</b>. Создать: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>. Токен хранится только в этом браузере и не попадает в код сайта.</div>'
+    +   '<div class="adm-btn-row" id="admTokenBtns"></div>'
+    + '</div>'
     + '<div class="adm-status" id="admStatus"></div>'
     + '<div class="adm-stats">'
     +   '<div class="adm-stat"><b>' + done + ' / ' + TOTAL_PAGES + '</b><span>страниц пройдено</span></div>'
@@ -1450,11 +1599,12 @@ function renderAdminPanel() {
     +   '<button class="adm-btn danger" id="admResetProgress">Сбросить весь прогресс</button>'
     +   '<button class="adm-btn" id="admLogout">Выйти из админ-панели</button>'
     + '</div>'
-    + '<div class="adm-note">Сайт статический: пароль и настройки проверяются прямо в браузере и не уходят на сервер. Праздничные темы у каждого посетителя включаются по его дате; переключатель и ручной выбор сохраняются только на этом устройстве.</div>'
+    + '<div class="adm-note">Пароль проверяется прямо в браузере. Если добавлен GitHub-токен, переключатель и выбор темы сохраняются в файл theme.json сайта и действуют для всех посетителей. Без токена изменения видны только на этом устройстве.</div>'
     + '</div>';
   const modeSel = document.getElementById('admHolidayMode');
   modeSel.value = s.mode || 'auto';
   if (modeSel.value !== (s.mode || 'auto')) modeSel.value = 'auto';
+  updateTokenUi();
   refreshAdminStatus();
   document.getElementById('admClose').addEventListener('click', closeAdmin);
   document.getElementById('admHolidayEnabled').addEventListener('change', e => {
@@ -1462,6 +1612,7 @@ function renderAdminPanel() {
     saveHolidaySettings();
     applyHolidayTheme();
     refreshAdminStatus();
+    if (adminToken) syncNow();
   });
   modeSel.addEventListener('change', e => {
     holidaySettings.mode = e.target.value;
@@ -1471,6 +1622,17 @@ function renderAdminPanel() {
     saveHolidaySettings();
     applyHolidayTheme();
     refreshAdminStatus();
+    if (adminToken) syncNow();
+  });
+  document.getElementById('admSaveToken').addEventListener('click', () => {
+    const inp = document.getElementById('admToken');
+    const val = (inp.value || '').trim();
+    if (!val) { setSyncStatus('err', 'Вставьте GitHub-токен.'); return; }
+    adminToken = val;
+    try { localStorage.setItem(GH_TOKEN_KEY, adminToken); } catch (e) {}
+    inp.value = '';
+    updateTokenUi();
+    syncNow();
   });
   document.getElementById('admResetQuiz').addEventListener('click', () => {
     if (confirm('Сбросить все ответы теста?')) {
@@ -1537,6 +1699,9 @@ document.addEventListener('keydown', e => {
 /* ---------------- СТАРТ ---------------- */
 adminAuthedInit();
 applyHolidayTheme();
+fetchGlobalSettings();
+setInterval(() => { if (!document.hidden) fetchGlobalSettings(); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchGlobalSettings(); });
 renderMenu();
 </script>
 </body>
